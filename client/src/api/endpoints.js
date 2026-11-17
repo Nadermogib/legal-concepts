@@ -5,6 +5,9 @@
 
 export const ENDPOINTS = {
   HEALTH: '/api/health',
+  AUTH_LOGIN: '/api/auth/login',
+  AUTH_ME: '/api/auth/me',
+  AUTH_CHANGE_PASSWORD: '/api/auth/change-password',
   DEPARTMENTS: '/api/departments',
   SETTINGS: '/api/settings',
   OVERVIEW_DAILY: '/api/overview/daily',

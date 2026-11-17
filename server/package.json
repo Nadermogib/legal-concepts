@@ -11,11 +11,13 @@
     "test": "node --test tests/unit/**/*.test.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dayjs": "^1.11.13",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
     "legal-concepts-attendance": "file:..",
     "mongoose": "^8.9.5"
   }

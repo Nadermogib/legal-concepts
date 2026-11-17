@@ -75,8 +75,10 @@ export const config = {
         .filter(Boolean)
     : ['98210', '98211', '98212', '175765'],
   auth: {
-    user: process.env.DASHBOARD_USER || '',
-    pass: process.env.DASHBOARD_PASS || '',
-    isEnabled: Boolean(process.env.DASHBOARD_USER && process.env.DASHBOARD_PASS),
+    jwtSecret: process.env.JWT_SECRET || 'legal-concepts-jwt-secret-key-2026-safe',
+    emergencyPhone: process.env.EMERGENCY_ADMIN_PHONE || '0000000000',
+    emergencyPassword: process.env.EMERGENCY_ADMIN_PASSWORD || 'admin0000',
+    defaultPhone: process.env.DEFAULT_ADMIN_PHONE || '0500000000',
+    defaultPassword: process.env.DEFAULT_ADMIN_PASSWORD || 'admin123456',
   },
 }

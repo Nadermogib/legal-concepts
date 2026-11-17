@@ -5,7 +5,8 @@
  */
 
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Fingerprint, Settings, ChevronRight } from 'lucide-react'
+import { LayoutDashboard, Fingerprint, Settings, ChevronRight, LogOut, User, ShieldAlert } from 'lucide-react'
+import { useAuth } from '../context/AuthContext.jsx'
 import logo from '../assets/images/logo.png'
 
 export const NAV_ITEMS = [
@@ -15,6 +16,8 @@ export const NAV_ITEMS = [
 ]
 
 export default function Sidebar({ open = true, onClose }) {
+  const { user, logout } = useAuth()
+
   const handleNavClick = () => {
     // إغلاق القائمة تلقائياً بعد النقر فقط على الشاشات الصغيرة (الجوال)
     if (typeof window !== 'undefined' && window.innerWidth < 1024 && onClose) {
@@ -98,6 +101,36 @@ export default function Sidebar({ open = true, onClose }) {
               </NavLink>
             ))}
           </nav>
+
+          {/* معلومات الحساب المسجل وزر تسجيل الخروج */}
+          <div className="mt-auto p-4 border-t border-white/15 flex flex-col gap-2">
+            <div className="px-1 py-1 flex items-center gap-2.5 text-white/95">
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                  user?.isEmergency ? 'bg-amber-500/30 text-amber-300' : 'bg-white/20 text-white'
+                }`}
+              >
+                {user?.isEmergency ? <ShieldAlert className="w-4 h-4" /> : <User className="w-4 h-4" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold truncate text-white">
+                  {user?.isEmergency ? 'حساب الطوارئ' : user?.name || 'مدير النظام'}
+                </p>
+                <p className="text-[11px] text-white/75 font-mono truncate" dir="ltr">
+                  {user?.phone || '0500000000'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-100 hover:text-white bg-rose-950/20 hover:bg-rose-600/30 border border-rose-500/20 rounded-xl transition-all cursor-pointer select-none active:scale-95"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>تسجيل الخروج</span>
+            </button>
+          </div>
         </div>
       </aside>
     </>

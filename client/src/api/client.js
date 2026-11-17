@@ -16,6 +16,32 @@ export async function getHealth() {
 }
 
 /**
+ * تسجيل الدخول
+ * POST /api/auth/login
+ * @param {{ phone: string, password: string }} credentials
+ */
+export async function login(credentials) {
+  return http.post(ENDPOINTS.AUTH_LOGIN, credentials)
+}
+
+/**
+ * جلب بيانات المستخدم الحالي
+ * GET /api/auth/me
+ */
+export async function getAuthProfile() {
+  return http.get(ENDPOINTS.AUTH_ME)
+}
+
+/**
+ * تغيير كلمة المرور ورقم الجوال
+ * POST /api/auth/change-password
+ * @param {{ currentPassword?: string, newPhone?: string, newPassword?: string }} data
+ */
+export async function changePassword(data) {
+  return http.post(ENDPOINTS.AUTH_CHANGE_PASSWORD, data)
+}
+
+/**
  * جلب قائمة الدوائر
  * GET /api/departments
  */

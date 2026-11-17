@@ -10,6 +10,7 @@ import { apiLimiter } from './middleware/rateLimiter.js'
 import settingsRouter from './routes/settingsRoutes.js'
 import overviewRouter from './routes/overviewRoutes.js'
 import reportsRouter from './routes/reportsRoutes.js'
+import authRouter from './routes/authRoutes.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -50,6 +51,9 @@ app.get('/api/health', (_req, res) => {
 
 // تطبيق تحديد معدل الطلبات على مسارات الـ API (120 طلب/دقيقة)
 app.use('/api', apiLimiter)
+
+// مسارات المصادقة
+app.use('/api', authRouter)
 
 // مسارات الإعدادات والدوائر
 app.use('/api', settingsRouter)

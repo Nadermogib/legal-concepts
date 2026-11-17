@@ -95,11 +95,30 @@ export const http = axios.create({
   },
 })
 
+// اعتراض الطلب: حقن رمز التفويض (Bearer Token) تلقائياً
+http.interceptors.request.use((reqConfig) => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('lc_auth_token')
+    if (token) {
+      reqConfig.headers.Authorization = `Bearer ${token}`
+    }
+  }
+  return reqConfig
+})
+
 // استجابة الطلب: إرجاع data مباشرة والتقاط الأخطاء
 http.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const normalized = normalizeHttpError(error)
+    // إذا انتهت صلاحية الجلسة وكانت نقطة النهاية ليست تسجيل الدخول، نبلغ التطبيق
+    if (normalized.status === 401 && typeof window !== 'undefined') {
+      const isLoginRequest = error.config?.url?.includes('/api/auth/login')
+      if (!isLoginRequest) {
+        localStorage.removeItem('lc_auth_token')
+        window.dispatchEvent(new CustomEvent('lc_auth_expired'))
+      }
+    }
     return Promise.reject(normalized)
   }
 )

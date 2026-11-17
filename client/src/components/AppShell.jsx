@@ -4,12 +4,13 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, Link } from 'react-router-dom'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { Menu } from 'lucide-react'
+import { Menu, ShieldAlert } from 'lucide-react'
 import Sidebar from './Sidebar.jsx'
 import PageHeader from './PageHeader.jsx'
 import PwaInstallPrompt from './PwaInstallPrompt.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { formatDate, todayRiyadhISO } from '../lib/format.js'
 
 /** عنوان الترويسة لكل مسار (Q11: "تقرير البصمة" في العنوان و"تقارير البصمة" في القائمة) */
@@ -31,6 +32,7 @@ export default function AppShell() {
   })
 
   const { pathname } = useLocation()
+  const { isEmergency } = useAuth()
   const queryClient = useQueryClient()
   const isFetching = useIsFetching() > 0
   const [isManualRefreshing, setIsManualRefreshing] = useState(false)
@@ -114,6 +116,24 @@ export default function AppShell() {
             onRefresh={handleRefresh}
           />
         </div>
+
+        {/* تنبيه خاص بحساب الطوارئ */}
+        {isEmergency && (
+          <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-3 text-amber-950 text-xs print:hidden animate-in fade-in">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>
+                <strong>تنبيه الأمان:</strong> تم تسجيل الدخول بواسطة <strong>حساب الطوارئ الاحتياطي (0000000000)</strong>. يمكنك تعيين كلمة مرور جديدة للحساب الأساسي من صفحة الإعدادات دون الحاجة لكلمة المرور السابقة.
+              </span>
+            </div>
+            <Link
+              to="/settings"
+              className="shrink-0 px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg text-xs transition-colors shadow-sm"
+            >
+              إلى الإعدادات
+            </Link>
+          </div>
+        )}
 
         <main className="flex-1 min-w-0 px-4 sm:px-8 py-6">
           <Outlet context={{ registerRefresh }} />

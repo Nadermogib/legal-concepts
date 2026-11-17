@@ -6,6 +6,7 @@
 import { config, validateConfig } from './config.js'
 import app from './app.js'
 import { connectDb, disconnectDb } from './db/connection.js'
+import { seedDefaultAdmin } from './services/authService.js'
 
 // التحقق من المتغيرات الإلزامية قبل بدء الخادم (وفق 9.3)
 validateConfig()
@@ -13,6 +14,7 @@ validateConfig()
 // الاتصال بقاعدة بيانات MongoDB Atlas
 try {
   await connectDb()
+  await seedDefaultAdmin()
 } catch (err) {
   console.error('[Server] تنبيه: استمر الخادم رغم تعذر الاتصال بـ MongoDB:', err.message)
 }
