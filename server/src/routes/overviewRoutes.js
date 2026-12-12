@@ -6,6 +6,7 @@
 
 import { Router } from 'express'
 import { jisrApi } from '../jisr/api.js'
+import { config } from '../config.js'
 import { getEnabledDepartmentIds } from '../services/settingsService.js'
 import {
   todayRiyadh,
@@ -16,6 +17,10 @@ import {
   aggregateDailyOverview,
   aggregatePeriodOverview,
 } from '../logic/aggregate.js'
+import {
+  groupEmployeeDailyPunches,
+  computeDepartmentCompletions,
+} from '../logic/notifications.js'
 import {
   toDailyOverviewResponse,
   toPeriodOverviewResponse,
@@ -52,13 +57,25 @@ router.get('/overview/daily', async (req, res, next) => {
     // 2. جلب الدوائر المفعّلة
     const enabledDepartmentIds = await getEnabledDepartmentIds({ employees })
 
-    // 3. جلب ملخص الحضور لليوم من جسر
-    const summaryResult = await jisrApi.getAttendanceSummary({
-      from: targetDate,
-      to: targetDate,
-      refresh,
-    })
+    // 3. جلب ملخص الحضور وبصمات اليوم من جسر بالتوازي لحساب أوقات اكتمال الدوائر
+    const [summaryResult, logsResult] = await Promise.all([
+      jisrApi.getAttendanceSummary({
+        from: targetDate,
+        to: targetDate,
+        refresh,
+      }),
+      jisrApi
+        .getAttendanceLogs({
+          date: targetDate,
+          refresh,
+        })
+        .catch((err) => {
+          console.warn(`[Overview] تعذر جلب سجل البصمات لحساب وقت الاكتمال (${err.message})`)
+          return { punches: [], stale: false }
+        }),
+    ])
     const summaryRecords = summaryResult.records
+    const punches = logsResult.punches || []
 
     // 4. فحص ما إذا كان اليوم عطلة
     const isOffDay = checkIsOffDay(targetDate, summaryRecords)
@@ -70,18 +87,50 @@ router.get('/overview/daily', async (req, res, next) => {
       enabledDepartmentIds,
     })
 
-    // 6. تحديد حالة حداثة البيانات (stale)
-    const isStale = Boolean(employeesResult.stale || summaryResult.stale)
-    const generatedAt = employeesResult.generatedAt || new Date().toISOString()
+    // 6. حساب حالة ووقت اكتمال التحضير لكل دائرة
+    let departmentStatusMap = {}
+    if (!isOffDay) {
+      const { targetEmployees, employeePunchesMap } = groupEmployeeDailyPunches({
+        employees,
+        punches,
+        enabledDepartmentIds,
+        punchWindowStart: config.workday.punchWindowStart,
+        punchWindowEnd: config.workday.punchWindowEnd,
+      })
+      const completions = computeDepartmentCompletions({
+        targetEmployees,
+        summaryRecords,
+        employeePunchesMap,
+        date: targetDate,
+      })
+      departmentStatusMap = completions.departmentStatusMap
+    }
 
-    // 7. تحويل الرد وفق عقد 7.1 بدقة
+    const enrichedDepartments = aggregated.departments.map((dept) => {
+      const statusInfo = departmentStatusMap[dept.id]
+      return {
+        ...dept,
+        isCompleted: Boolean(statusInfo?.isCompleted),
+        completedAt: statusInfo?.completedAt || null,
+        remainingCount:
+          typeof statusInfo?.remainingCount === 'number'
+            ? statusInfo.remainingCount
+            : Math.max(0, (dept.total || 0) - (dept.counts?.present || 0)),
+      }
+    })
+
+    // 7. تحديد حالة حداثة البيانات (stale)
+    const isStale = Boolean(employeesResult.stale || summaryResult.stale)
+    const generatedAt = summaryResult.generatedAt || employeesResult.generatedAt || new Date().toISOString()
+
+    // 8. تحويل الرد وفق عقد 7.1 بدقة
     const responseData = toDailyOverviewResponse({
       generatedAt,
       stale: isStale,
       date: targetDate,
       isOffDay,
       company: aggregated.company,
-      departments: aggregated.departments,
+      departments: enrichedDepartments,
     })
 
     return res.status(200).json(responseData)

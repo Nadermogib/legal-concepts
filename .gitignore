@@ -26,6 +26,8 @@ AGENTS*
 DESIGN_NOTES.md
 PLAN.md
 PROJECT_SPEC.md
+*-plan.md
+notifications-auto-refresh-plan.md
 
 # Logs
 *.log

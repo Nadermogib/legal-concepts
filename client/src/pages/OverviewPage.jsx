@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useDailyOverview, usePeriodOverview } from '../hooks/useOverview.js'
+import { useNotifications } from '../context/NotificationContext.jsx'
 import StatCard from '../components/StatCard.jsx'
 import DonutChart from '../components/DonutChart.jsx'
 import DepartmentCard from '../components/DepartmentCard.jsx'
@@ -26,7 +27,7 @@ const MODES = [
 
 function ModeSwitcher({ mode, onChange }) {
   return (
-    <div role="tablist" className="flex gap-2 select-none">
+    <div role="tablist" className="flex w-full sm:w-auto gap-2 select-none">
       {MODES.map((m) => {
         const active = m.id === mode
         return (
@@ -36,9 +37,9 @@ function ModeSwitcher({ mode, onChange }) {
             type="button"
             aria-selected={active}
             onClick={() => onChange(m.id)}
-            className={`w-[140px] h-[48px] rounded-pill text-base sm:text-lg transition-all duration-200 cursor-pointer ${
+            className={`flex-1 sm:flex-none sm:w-[140px] h-[44px] sm:h-[48px] rounded-pill text-sm sm:text-lg transition-all duration-200 cursor-pointer ${
               active
-                ? 'bg-gradient-to-r from-[#7a828e] to-[#606773] text-white font-bold shadow-md scale-102'
+                ? 'bg-gradient-to-r from-[#7a828e] to-[#606773] text-white font-bold shadow-md scale-[1.01]'
                 : 'text-neutral-600 border border-neutral-300 hover:border-neutral-400 hover:bg-neutral-50 font-medium'
             }`}
           >
@@ -83,6 +84,7 @@ function DailySkeleton() {
 
 function DailyView({ query }) {
   const navigate = useNavigate()
+  const { departmentStatusMap } = useNotifications()
   const { data, isPending, isError, error, refetch, refresh, isRefreshing } = query
 
   if (isPending) return <DailySkeleton />
@@ -160,9 +162,25 @@ function DailyView({ query }) {
           <section aria-label="توزيع الحضور حسب الدوائر" className="space-y-6">
             <h2 className="text-2xl font-bold text-brand-olive pb-3 border-b border-brand-olive/40">توزيع الحضور حسب الدوائر</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-              {departments.map((d) => (
-                <DepartmentCard key={d.id} department={d} keys={DAILY_STATUS_KEYS} />
-              ))}
+              {departments.map((d) => {
+                const liveStatus = departmentStatusMap?.[d.id]
+                const mergedDept = liveStatus
+                  ? {
+                      ...d,
+                      isCompleted: liveStatus.isCompleted,
+                      completedAt: liveStatus.completedAt,
+                      remainingCount: liveStatus.remainingCount,
+                    }
+                  : d
+                return (
+                  <DepartmentCard
+                    key={d.id}
+                    department={mergedDept}
+                    keys={DAILY_STATUS_KEYS}
+                    showCompletionStatus
+                  />
+                )
+              })}
             </div>
           </section>
         </>

@@ -328,7 +328,7 @@ export default function DonutChart({
             return (
               <div
                 key={key}
-                className="flex items-center justify-between py-2 px-2.5 -mx-2.5 rounded-lg hover:bg-neutral-50/80 transition-colors h-[42px] text-[16px] sm:text-[17px] text-text-strong group"
+                className="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-neutral-50/80 transition-colors h-[42px] text-[15px] sm:text-[17px] text-text-strong group"
               >
                 <div className="flex items-center gap-2.5">
                   <span

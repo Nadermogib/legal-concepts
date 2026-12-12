@@ -103,6 +103,12 @@ export function toDailyOverviewResponse({
         notYet: d.percentages?.notYet || 0,
       },
       attendancePercent: d.attendancePercent || 0,
+      isCompleted: Boolean(d.isCompleted),
+      completedAt: d.completedAt || null,
+      remainingCount:
+        typeof d.remainingCount === 'number'
+          ? d.remainingCount
+          : Math.max(0, (d.total || 0) - (d.counts?.present || 0)),
     })),
   }
 }

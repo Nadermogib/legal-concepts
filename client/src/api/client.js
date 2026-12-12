@@ -122,3 +122,23 @@ export async function getMonthlyReport({ month, refresh = false }) {
     },
   })
 }
+
+/**
+ * جلب إشعارات اليوم فقط (بصمات الحضور والانصراف واكتمال الدوائر)
+ * GET /api/notifications/today
+ * @param {{ refresh?: boolean }} [options]
+ */
+export async function getTodayNotifications({ refresh = false } = {}) {
+  return http.get(ENDPOINTS.NOTIFICATIONS_TODAY, {
+    params: refresh ? { refresh: 1 } : undefined,
+  })
+}
+
+/**
+ * تحديد الإشعارات اليومية كمقروءة
+ * POST /api/notifications/read
+ * @param {{ eventKeys?: string[], date?: string }} [body]
+ */
+export async function markNotificationsRead(body = {}) {
+  return http.post(ENDPOINTS.NOTIFICATIONS_READ, body)
+}

@@ -14,4 +14,6 @@ export const ENDPOINTS = {
   OVERVIEW_PERIOD: '/api/overview/period',
   REPORTS_DAILY: '/api/reports/daily',
   REPORTS_MONTHLY: '/api/reports/monthly',
+  NOTIFICATIONS_TODAY: '/api/notifications/today',
+  NOTIFICATIONS_READ: '/api/notifications/read',
 }

@@ -39,3 +39,4 @@ const adminSchema = new mongoose.Schema(
 )
 
 export const Admin = mongoose.models.Admin || mongoose.model('Admin', adminSchema)
+

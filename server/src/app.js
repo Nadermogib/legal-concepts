@@ -11,6 +11,7 @@ import settingsRouter from './routes/settingsRoutes.js'
 import overviewRouter from './routes/overviewRoutes.js'
 import reportsRouter from './routes/reportsRoutes.js'
 import authRouter from './routes/authRoutes.js'
+import notificationRouter from './routes/notificationRoutes.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -63,6 +64,9 @@ app.use('/api', overviewRouter)
 
 // مسارات التقارير
 app.use('/api', reportsRouter)
+
+// مسارات الإشعارات اليومية
+app.use('/api', notificationRouter)
 
 // استجابة 404 لمسارات /api غير المعرفة
 app.all('/api/*', (_req, res) => {
